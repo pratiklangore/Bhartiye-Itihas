@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cover">{{ pic(s, s.category_id, s.title) }}</div>
+<h1 style="margin-top:20px">{{ s.title }}</h1>
+<p><span class="pill">{{ s.cn }}</span><span class="pill">{{ mins(s.content) }} min read</span><span class="pill">{{ scenes|length }} scenes</span></p><p>{{ s.summary }}</p>
+<div class="reader"><div class="row"><b id="lab"></b><span id="left"></span></div><div class="bar"><i id="pb"></i></div><div class="scene" id="sc"></div>
+<div class="row" style="margin-top:18px"><button class="btn ghost" id="pv">&#8592; Previous</button><button class="btn" id="nx">Next scene &#8594;</button></div>
+{% if not u %}<p style="color:var(--dim);margin-bottom:0"><a href="{{ url_for('login') }}">Log in</a> to save where you stopped.</p>{% endif %}</div>
+{% if ch %}<section class="sec"><h2>Characters</h2><div class="grid">{% for c in ch %}<a class="card" href="{{ url_for('character', id=c.id) }}"><div class="im pt">{{ cpic(c) }}</div><div class="bd"><h3>{{ c.name }}</h3><p>{{ c.title }}</p></div></a>{% endfor %}</div></section>{% endif %}
+{% if pl %}<section class="sec"><h2>Places</h2><div class="grid">{% for p in pl %}<div class="card"><div class="im">{{ pic(p, p.category_id, p.name) }}</div><div class="bd"><h3>{{ p.name }}</h3><p>{{ p.location }}</p></div></div>{% endfor %}</div></section>{% endif %}
+<script>
+var S={{ scenes_json }},i={{ start }},SID={{ s.id }},LOG={{ 'true' if u else 'false' }},T="{{ token }}";
+var W=S.map(function(t){return t.split(/\s+/).length});
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function show(){document.getElementById('sc').innerHTML=S[i].split(/\n\s*\n/).map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+document.getElementById('lab').textContent='Scene '+(i+1)+' of '+S.length;document.getElementById('pb').style.width=((i+1)/S.length*100)+'%';
+var rem=0;for(var k=i+1;k<S.length;k++)rem+=W[k];document.getElementById('left').textContent='about '+Math.max(0,Math.ceil(rem/200))+' min left after this scene';
+document.getElementById('pv').style.visibility=i?'visible':'hidden';var nx=document.getElementById('nx');nx.textContent=i==S.length-1?'Finished':'Next scene \u2192';
+if(LOG)fetch('{{ url_for("progress") }}',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'_t='+T+'&story='+SID+'&scene='+i});}
+document.getElementById('pv').onclick=function(){if(i>0){i--;show();scrollTo({top:document.querySelector('.reader').offsetTop-80,behavior:'smooth'})}};
+document.getElementById('nx').onclick=function(){if(i<S.length-1){i++;show();scrollTo({top:document.querySelector('.reader').offsetTop-80,behavior:'smooth'})}else{location.href='{{ url_for("quiz", c=s.slug) }}'}};
+show();
+</script>
+{% endblock %}

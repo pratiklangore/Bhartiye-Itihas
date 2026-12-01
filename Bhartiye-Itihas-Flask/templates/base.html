@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="{{ 'hi' if lang=='hi' else 'en' }}" data-low-motion="{{ '1' if low_motion else '0' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }} | {{ site }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{{ 'adm' if adm else '' }} {{ 'low-motion' if low_motion else '' }}" data-csrf="{{ token }}" data-lang="{{ lang }}">
+<div id="top-loader" class="top-loader" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="{{ url_for('admin.index') if adm else url_for('index') }}">
+    <span class="om" aria-hidden="true">&#2384;</span> {{ site }}{% if adm %} <small>Admin</small>{% endif %}
+  </a>
+  <button class="burger" type="button" onclick="document.body.classList.toggle('nav')" aria-label="Toggle navigation">&#9776;</button>
+  <nav aria-label="Main navigation">
+    {% if adm -%}
+      <a href="{{ url_for('admin.index') }}">Dashboard</a>
+      <a href="{{ url_for('admin.crud', t='stories') }}">Stories</a>
+      <a href="{{ url_for('admin.crud', t='characters') }}">Characters</a>
+      <a href="{{ url_for('admin.crud', t='places') }}">Places</a>
+      <a href="{{ url_for('admin.crud', t='categories') }}">Categories</a>
+      <a href="{{ url_for('admin.crud', t='periods') }}">Yugs</a>
+      <a href="{{ url_for('admin.crud', t='timeline_events') }}">Timeline</a>
+      <a href="{{ url_for('admin.crud', t='journeys') }}">Journeys</a>
+      <a href="{{ url_for('admin.crud', t='monument_parts') }}">Monuments</a>
+      <a href="{{ url_for('admin.crud', t='artifacts') }}">Artifacts</a>
+      <a href="{{ url_for('admin.crud', t='dynasty_nodes') }}">Dynasty</a>
+      <a href="{{ url_for('admin.media') }}">Media</a>
+      <a href="{{ url_for('admin.crud', t='quiz') }}">Quiz</a>
+      <a href="{{ url_for('admin.feedback') }}">Feedback</a>
+      <a href="{{ url_for('admin.users') }}">Users</a>
+      <a href="{{ url_for('admin.settings') }}">Homepage &amp; Settings</a>
+      <a href="{{ url_for('index') }}">View site</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {%- else -%}
+      <a href="{{ url_for('index') }}"{% if active=='index' %} class="on"{% endif %}>Home</a>
+      <a href="{{ url_for('map_view') }}"{% if active=='map' %} class="on"{% endif %}>Map</a>
+      <a href="{{ url_for('timeline') }}"{% if active=='timeline' %} class="on"{% endif %}>Timeline</a>
+      <a href="{{ url_for('stories') }}"{% if active=='stories' %} class="on"{% endif %}>Stories</a>
+      <a href="{{ url_for('characters') }}"{% if active=='characters' %} class="on"{% endif %}>Characters</a>
+      <a href="{{ url_for('places') }}"{% if active=='places' %} class="on"{% endif %}>Places</a>
+      <a href="{{ url_for('artifacts') }}"{% if active=='artifacts' %} class="on"{% endif %}>Artifacts</a>
+      <a href="{{ url_for('quiz') }}"{% if active=='quiz' %} class="on"{% endif %}>Quiz</a>
+      <a href="{{ url_for('profile') }}"{% if active=='profile' %} class="on"{% endif %}>{{ 'Progress & Saved' if u else 'Saved' }}</a>
+      {%- if u -%}
+        {% if u.role=='admin' %}<a href="{{ url_for('admin.index') }}">Admin</a>{% endif %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {%- else -%}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a class="btn sm" href="{{ url_for('register') }}">Join</a>
+      {%- endif %}
+      <span class="nav-utils">
+        <a class="pill util-pill" href="{{ url_for('set_lang', code_val='hi' if lang=='en' else 'en') }}" title="Switch Hindi / English">{{ 'EN' if lang=='hi' else 'हिन्दी' }}</a>
+        <button type="button" class="pill util-pill" id="motion-toggle" title="Toggle reduced motion">{{ 'Motion: Low' if low_motion else 'Motion: On' }}</button>
+      </span>
+    {%- endif %}
+  </nav>
+</header>
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+{% if not adm %}
+<button type="button" class="fb-fab" id="open-feedback-btn" aria-label="Report an issue or send feedback">Report / Feedback</button>
+<dialog id="feedback-dialog" class="modal-dialog" aria-labelledby="fb-title">
+  <form id="feedback-form" class="f" method="post">
+    <div class="row">
+      <h2 id="fb-title" style="margin:0">Report Detail, Image or Translation Issue</h2>
+      <button type="button" class="btn ghost sm" id="close-feedback-btn">Close</button>
+    </div>
+    <p style="color:var(--dim);font-size:.95rem">Help keep historical dates, images, attributions, and Hindi/English translations accurate.</p>
+    <input type="hidden" name="_t" value="{{ token }}">
+    <input type="hidden" name="page_url" id="fb-page-url" value="">
+    <input type="hidden" name="entity_type" id="fb-entity-type" value="">
+    <input type="hidden" name="entity_id" id="fb-entity-id" value="">
+    <label for="fb-issue">Issue type</label>
+    <select name="issue_type" id="fb-issue">
+      <option value="wrong_detail">Incorrect historical detail or date</option>
+      <option value="broken_image">Broken image or wrong attribution</option>
+      <option value="translation">Hindi / English translation issue</option>
+      <option value="historical_accuracy">Needs uncertainty label or source</option>
+      <option value="other">Other feedback</option>
+    </select>
+    <label for="fb-msg">Details</label>
+    <textarea name="message" id="fb-msg" required minlength="5" placeholder="Describe what should be corrected or verified..."></textarea>
+    <div class="two-col">
+      <div><label for="fb-name">Your name (optional)</label><input name="reporter_name" id="fb-name" value="{{ u.name if u else '' }}"></div>
+      <div><label for="fb-email">Email (optional)</label><input type="email" name="reporter_email" id="fb-email"></div>
+    </div>
+    <div id="fb-status" aria-live="polite"></div>
+    <p><button class="btn" type="submit">Submit report</button></p>
+  </form>
+</dialog>
+{% endif %}
+
+<footer class="foot">
+  <div>{{ site }} &middot; {{ tagline }}</div>
+  {% if not adm %}<div style="font-size:.85rem;margin-top:4px;color:var(--dim)">Historical &amp; epic traditions are labeled separately with cited references. <button type="button" class="link-btn" onclick="document.getElementById('open-feedback-btn')?.click()">Report an issue</button></div>{% endif %}
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

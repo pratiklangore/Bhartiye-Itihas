@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="two"><div class="cover pt">{{ cpic(c) }}</div><div>
+<span class="pill">{{ c.cn }}</span><h1>{{ c.name }}</h1><p><i>{{ c.title }}</i></p>
+<p>{{ c.intro|nl2br }}</p><h3>Background</h3><p>{{ c.background|nl2br }}</p><h3>Personality</h3><p>{{ c.personality|nl2br }}</p></div></div>
+{% if st %}<section class="sec"><h2>Read their story</h2><div class="grid">{% for s in st %}<a class="card" href="{{ url_for('story', id=s.id) }}"><div class="im">{{ pic(s, s.category_id, s.title) }}</div><div class="bd"><h3>{{ s.title }}</h3><p>{{ s.summary }}</p></div></a>{% endfor %}</div></section>{% endif %}
+{% endblock %}

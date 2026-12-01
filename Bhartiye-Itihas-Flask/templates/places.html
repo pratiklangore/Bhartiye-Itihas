@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<h1>Places</h1><div class="grid">{% for p in rows %}
+<div class="card"><div class="im">{{ pic(p, p.category_id, p.name) }}</div><div class="bd"><span class="pill">{{ p.cn }}</span><h3>{{ p.name }}</h3><p><i>{{ p.location }}</i></p><p>{{ p.description|nl2br }}</p></div></div>
+{% endfor %}{% if not rows %}<p>No places yet.</p>{% endif %}</div>{% endblock %}

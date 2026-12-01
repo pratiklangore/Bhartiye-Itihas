@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><h1>{{ site }}</h1><p>{{ tagline }}</p><a class="btn" href="{{ url_for('stories') }}">Start reading</a> <a class="btn ghost" href="{{ url_for('quiz') }}">Take a quiz</a></section>
+{% if cats %}<div class="c3d-wrap"><div class="c3d">{% for c in cats %}
+<div class="c3d-item"><a class="card" href="{{ url_for('stories', c=c.slug) }}"><div class="im">{{ art(c.id) }}</div><div class="bd"><h3>{{ c.name }}</h3><p>{{ c.description }}</p><span class="pill">{{ c.n }} stories</span></div></a></div>
+{% endfor %}</div></div><div class="c3d-ctl"><button class="btn ghost sm" data-c3d="-1">&#8592; Previous</button><button class="btn ghost sm" data-c3d="1">Next &#8594;</button></div>{% endif %}
+<div class="stats"><div class="stat"><b>{{ cnt.stories }}</b>Stories</div><div class="stat"><b>{{ cnt.characters }}</b>Characters</div><div class="stat"><b>{{ cnt.places }}</b>Places</div><div class="stat"><b>{{ cnt.quiz }}</b>Quiz questions</div></div>
+<section class="sec"><h2>Latest stories</h2><div class="grid">{% for s in latest %}
+<a class="card" href="{{ url_for('story', id=s.id) }}"><div class="im">{{ pic(s, s.category_id, s.title) }}</div><div class="bd"><span class="pill">{{ s.cn }}</span><span class="pill">{{ mins(s.content) }} min</span><h3>{{ s.title }}</h3><p>{{ s.summary }}</p></div></a>
+{% endfor %}{% if not latest %}<p>No stories yet. Add one from the admin panel.</p>{% endif %}</div></section>
+{% endblock %}

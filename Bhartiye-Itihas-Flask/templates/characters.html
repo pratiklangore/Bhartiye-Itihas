@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<h1>Characters</h1><div class="grid">{% for c in rows %}
+<a class="card" href="{{ url_for('character', id=c.id) }}"><div class="im pt">{{ cpic(c) }}</div><div class="bd"><span class="pill">{{ c.cn }}</span><h3>{{ c.name }}</h3><p>{{ c.title }}</p></div></a>
+{% endfor %}{% if not rows %}<p>No characters yet.</p>{% endif %}</div>{% endblock %}

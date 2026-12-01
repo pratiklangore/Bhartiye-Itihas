@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<h1>Users</h1>{% if ok %}<div class="msg ok">{{ ok }}.</div>{% endif %}
+<div class="tw"><table class="t"><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.role }}</td><td>{{ r.created_at|fdate }}</td><td>{{ 'Blocked' if r.blocked else 'Active' }}</td>
+<td>{% if r.role=='user' %}<form method="post"><input type="hidden" name="_t" value="{{ token }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn sm {{ '' if r.blocked else 'red' }}">{{ 'Unblock' if r.blocked else 'Block' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

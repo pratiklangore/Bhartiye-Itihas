@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block content %}<div class="box"><h2>Create account</h2>{% if err %}<div class="msg err">{{ err }}</div>{% endif %}
+<form method="post" class="f"><input type="hidden" name="_t" value="{{ token }}"><label>Name</label><input name="name" required value="{{ form.get('name','') }}"><label>Email</label><input type="email" name="email" required value="{{ form.get('email','') }}"><label>Password (8+ characters)</label><input type="password" name="password" required><p><button class="btn">Join</button></p></form><p>Already a member? <a href="{{ url_for('login') }}">Login</a></p></div>{% endblock %}

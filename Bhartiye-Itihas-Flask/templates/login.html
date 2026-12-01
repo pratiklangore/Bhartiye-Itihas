@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block content %}<div class="box"><h2>Login</h2>{% if show_admin_msg %}<div class="msg err">Log in with an admin account to open the admin panel.</div>{% endif %}{% if err %}<div class="msg err">{{ err }}</div>{% endif %}
+<form method="post" class="f"><input type="hidden" name="_t" value="{{ token }}"><label>Email</label><input type="email" name="email" required><label>Password</label><input type="password" name="password" required><p><button class="btn">Login</button></p></form><p>New here? <a href="{{ url_for('register') }}">Create an account</a></p></div>{% endblock %}

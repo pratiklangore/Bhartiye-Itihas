@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<h1>Settings</h1>{% if ok %}<div class="msg ok">{{ ok }}</div>{% endif %}{% if err %}<div class="msg err">{{ err }}</div>{% endif %}
+<form method="post" class="f"><input type="hidden" name="_t" value="{{ token }}"><input type="hidden" name="do" value="site"><h2>Site</h2><label>Site name</label><input name="site_name" value="{{ setting('site_name') }}"><label>Tagline</label><input name="tagline" value="{{ setting('tagline') }}"><p><button class="btn">Save site settings</button></p></form>
+<form method="post" class="f" style="margin-top:30px"><input type="hidden" name="_t" value="{{ token }}"><input type="hidden" name="do" value="pw"><h2>Change admin password</h2><label>Current password</label><input type="password" name="old" required><label>New password</label><input type="password" name="new" required><p><button class="btn">Change password</button></p></form>{% endblock %}

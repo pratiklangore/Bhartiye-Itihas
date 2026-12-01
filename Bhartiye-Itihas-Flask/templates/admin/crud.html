@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1>{{ label }}</h1>{% if a=='list' %}<a class="btn" href="{{ url_for('admin_crud', t=t, a='new') }}">+ Add new</a>{% endif %}</div>
+{% if ok %}<div class="msg ok">{{ ok }}.</div>{% endif %}{% if err %}<div class="msg err">{{ err }}</div>{% endif %}
+{% if a=='new' or a=='edit' %}
+<form method="post" enctype="multipart/form-data" class="f"><input type="hidden" name="_t" value="{{ token }}">
+{% for k,d in F.items() %}{% set v = row.get(k,'') %}{% if v is none %}{% set v = '' %}{% endif %}<label>{{ d[0] }}</label>
+{% if d[1]=='text' %}<input name="{{ k }}" value="{{ v }}">
+{% elif d[1]=='area' %}<textarea name="{{ k }}">{{ v }}</textarea>
+{% elif d[1]=='big' %}<textarea class="big" name="{{ k }}">{{ v }}</textarea>{% if k=='content' %}<small id="wc" style="color:var(--dim)"></small>{% endif %}
+{% elif d[1]=='cat' %}<select name="{{ k }}">{% for c in cats %}<option value="{{ c.id }}"{{ ' selected' if (v|int(0))==(c.id|int(0)) else '' }}>{{ c.name }}</option>{% endfor %}</select>
+{% elif d[1]=='abcd' %}<select name="{{ k }}">{% for o in ['a','b','c','d'] %}<option value="{{ o }}"{{ ' selected' if v==o else '' }}>{{ o|upper }}</option>{% endfor %}</select>
+{% elif d[1]=='file' %}<input type="file" name="{{ k }}" accept=".jpg,.jpeg,.png,.webp">{% if row.get(k) %}<small style="color:var(--dim)">Current: {{ row.get(k) }} (upload a new one to replace)</small>{% endif %}
+{% endif %}{% endfor %}
+<p><button class="btn">Save</button> <a class="btn ghost" href="{{ url_for('admin_crud', t=t) }}">Cancel</a></p></form>
+<script>var c=document.querySelector('textarea[name=content]');if(c){var w=document.getElementById('wc');function u(){var n=(c.value.trim().match(/\S+/g)||[]).length;w.textContent=n+' words, about '+Math.max(1,Math.ceil(n/200))+' min reading time'}c.oninput=u;u()}</script>
+{% else %}
+<div class="tw"><table class="t"><tr><th>#</th><th>{{ 'Question' if F[main][0]=='Question' else 'Name' }}</th>{% if 'category_id' in F %}<th>Category</th>{% endif %}{% if t=='stories' %}<th>Reading time</th>{% endif %}<th></th></tr>
+{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r[main]|trimw(70) }}</td>{% if 'category_id' in F %}<td>{{ cn.get(r.category_id,'-') }}</td>{% endif %}{% if t=='stories' %}<td>{{ mins(r.content) }} min</td>{% endif %}
+<td><a class="btn sm ghost" href="{{ url_for('admin_crud', t=t, a='edit', id=r.id) }}">Edit</a>
+<form method="post" style="display:inline" onsubmit="return confirm('Delete this? {{ 'Everything inside this category will be deleted too. ' if t=='categories' else '' }}This cannot be undone.')"><input type="hidden" name="_t" value="{{ token }}"><input type="hidden" name="do" value="delete"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn sm red">Delete</button></form></td></tr>
+{% endfor %}{% if not rows %}<tr><td colspan="5">Nothing here yet. Click "Add new".</td></tr>{% endif %}</table></div>
+{% endif %}
+{% endblock %}

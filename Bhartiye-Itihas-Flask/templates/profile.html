@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<h1>Hello, {{ u.name }}</h1><h2>Your reading</h2><div class="grid">{% for r in rows %}
+<a class="card" href="{{ url_for('story', id=r.id) }}"><div class="im">{{ pic(r, r.category_id, r.title) }}</div><div class="bd"><h3>{{ r.title }}</h3><div class="bar"><i style="width:{{ r.pct }}%"></i></div><p>{{ r.pct }}% read &middot; {{ r.updated_at|fdate }}</p></div></a>
+{% endfor %}{% if not rows %}<p>You have not started a story yet. <a href="{{ url_for('stories') }}">Pick one</a>.</p>{% endif %}</div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Stories</h1><p>
+<a class="pill" href="{{ url_for('stories') }}">All</a>{% for c in cats %}<a class="pill" href="{{ url_for('stories', c=c.slug) }}">{{ c.name }}</a>{% endfor %}</p>
+<div class="grid">{% for s in rows %}
+<a class="card" href="{{ url_for('story', id=s.id) }}"><div class="im">{{ pic(s, s.category_id, s.title) }}</div><div class="bd"><span class="pill">{{ s.cn }}</span><span class="pill">{{ mins(s.content) }} min read</span><h3>{{ s.title }}</h3><p>{{ s.summary }}</p></div></a>
+{% endfor %}{% if not rows %}<p>No stories in this category yet.</p>{% endif %}</div>
+{% endblock %}

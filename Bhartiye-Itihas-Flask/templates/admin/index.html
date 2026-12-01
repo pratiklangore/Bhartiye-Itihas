@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}<h1>Dashboard</h1>
+<div class="stats">{% for k,l in [('stories','Stories'),('characters','Characters'),('places','Places'),('quiz','Quiz questions'),('users','Users')] %}<div class="stat"><b>{{ c[k] }}</b>{{ l }}</div>{% endfor %}</div>
+<p><a class="btn" href="{{ url_for('admin_crud', t='stories', a='new') }}">+ Story</a> <a class="btn" href="{{ url_for('admin_crud', t='characters', a='new') }}">+ Character</a> <a class="btn" href="{{ url_for('admin_crud', t='places', a='new') }}">+ Place</a> <a class="btn ghost" href="{{ url_for('admin_crud', t='quiz', a='new') }}">+ Quiz question</a></p>
+<section class="sec"><h2>Stories per category</h2>{% for r in per %}<div class="hb"><span>{{ r.name }}</span><i style="width:{{ r.w }}%"></i><b>{{ r.n }}</b></div>{% endfor %}</section>
+<section class="sec"><h2>Recent stories</h2><div class="tw"><table class="t"><tr><th>Title</th><th>Category</th><th>Reading time</th><th>Added</th></tr>{% for r in rs %}<tr><td><a href="{{ url_for('admin_crud', t='stories', a='edit', id=r.id) }}">{{ r.title }}</a></td><td>{{ r.cn }}</td><td>{{ mins(r.content) }} min</td><td>{{ r.created_at|fdate }}</td></tr>{% endfor %}{% if not rs %}<tr><td colspan="4">No stories yet.</td></tr>{% endif %}</table></div></section>
+<section class="sec"><h2>New users</h2><div class="tw"><table class="t"><tr><th>Name</th><th>Email</th><th>Joined</th></tr>{% for r in ru %}<tr><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.created_at|fdate }}</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

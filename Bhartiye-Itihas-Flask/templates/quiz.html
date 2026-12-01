@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not cat %}<h1>Quiz</h1><p>Pick a topic.</p><div class="grid">{% for c in cats %}<a class="card" href="{{ url_for('quiz', c=c.slug) }}"><div class="im">{{ art(c.id) }}</div><div class="bd"><h3>{{ c.name }}</h3><p>{{ c.n }} questions</p></div></a>{% endfor %}</div>
+{% else %}<h1>{{ cat.name }} quiz</h1>
+{% if not qs %}<p>No questions here yet. <a href="{{ url_for('quiz') }}">Choose another topic</a>.</p>
+{% else %}<form method="post" class="f" style="max-width:none">{% for z in qs %}
+<div class="reader" style="margin-top:14px"><b>{{ loop.index }}. {{ z.question }}</b>
+{% for o in ['a','b','c','d'] %}{% set cl = '' %}{% if done %}{% if o==z.answer %}{% set cl = ' good' %}{% elif o==z.pick %}{% set cl = ' bad' %}{% endif %}{% endif %}
+<label class="opt{{ cl }}"><input type="radio" name="q{{ z.id }}" value="{{ o }}" {{ 'checked' if z.pick==o else '' }} {{ 'disabled' if done else 'required' }}>{{ z[o] }}</label>{% endfor %}</div>{% endfor %}
+{% if done %}<div class="msg ok">You scored {{ score }} out of {{ qs|length }}.</div><a class="btn" href="{{ url_for('quiz', c=cat.slug) }}">Try again</a> <a class="btn ghost" href="{{ url_for('quiz') }}">Other topics</a>
+{% else %}<p><button class="btn">Submit answers</button></p>{% endif %}</form>{% endif %}
+{% endif %}
+{% endblock %}

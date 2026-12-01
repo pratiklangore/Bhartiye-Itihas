@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="box" style="max-width:640px">
+  <h1>Database Connection Needed</h1>
+  <div class="msg err">{{ err_msg }}</div>
+  <p>Configured engine: <code>{{ db_engine }}</code></p>
+  <ul>
+    <li>If using <b>MySQL (XAMPP)</b>: Start MySQL in XAMPP Control Panel, then run <code>python init_db.py</code>.</li>
+    <li>If you prefer zero-server local mode: set <code>DB_ENGINE=sqlite</code> in your <code>.env</code> file and run <code>python init_db.py</code>.</li>
+  </ul>
+  <p><a class="btn" href="{{ url_for('index') }}">Retry</a></p>
+</div>
+{% endblock %}
